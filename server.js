@@ -10,6 +10,7 @@ const authRoutes = require('./routes/authRoutes');
 const vehicleRoutes = require('./routes/vehicleRoutes');
 const qrRoutes = require('./routes/qrRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
+const pushRoutes = require('./routes/pushRoutes');
 const { attachRealtime } = require('./utils/realtime');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
@@ -24,6 +25,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/qr', qrRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/push', pushRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

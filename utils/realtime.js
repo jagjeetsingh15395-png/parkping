@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const { WebSocketServer, WebSocket } = require('ws');
 const Vehicle = require('../models/Vehicle');
 const ContactRequest = require('../models/ContactRequest');
+const { sendIncomingCallNotification } = require('./pushNotifications');
 
 const sessions = new Map();
 const pendingSessionCreations = new Map();
@@ -93,6 +94,13 @@ const createPendingRequest = async ({ sessionId, vehicleId, ownerId, message }) 
     session.expiryTimer = setTimeout(() => expireSession(sessionId), SESSION_TTL_MS);
     sessions.set(sessionId, session);
     broadcastToVehicleOwner(session, { type: 'contact-request', request: publicRequest(session) });
+    sendIncomingCallNotification({
+      ownerId: session.ownerId,
+      requestId: session.requestId,
+      vehicleId: session.vehicleId,
+    }).catch((error) => {
+      console.error('Unable to deliver the ParkPing incoming-call notification:', error.message);
+    });
     return session;
   })();
   pendingSessionCreations.set(sessionId, creation);
