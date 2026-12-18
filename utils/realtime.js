@@ -162,6 +162,11 @@ const registerConnection = async (socket, request) => {
     try { event = JSON.parse(raw.toString()); } catch { return; }
     if (!event || typeof event.type !== 'string') return;
 
+    if (event.type === 'ping') {
+      send(socket, { type: 'pong' });
+      return;
+    }
+
     if (event.type === 'subscribe' && connection.role === 'owner') {
       const requestedIds = Array.isArray(event.vehicleIds) ? event.vehicleIds.slice(0, 20) : [];
       const allowed = await Promise.all(requestedIds.map(async (vehicleId) => (
