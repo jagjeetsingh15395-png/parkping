@@ -3,7 +3,6 @@ const { getMessaging } = require('firebase-admin/messaging');
 const User = require('../models/User');
 
 const FIREBASE_APP_NAME = 'parkping-push';
-const ANDROID_CHANNEL_ID = 'parkping_calls';
 
 function firebaseMessaging() {
   let app = getApps().find((candidate) => candidate.name === FIREBASE_APP_NAME);
@@ -42,10 +41,6 @@ async function sendIncomingCallNotification({ ownerId, requestId, vehicleId }) {
 
   const result = await firebaseMessaging().sendEachForMulticast({
     tokens: tokens.slice(0, 500),
-    notification: {
-      title: 'ParkPing call incoming',
-      body: 'Someone needs your attention about a parked car. Tap to respond.',
-    },
     data: {
       type: 'incoming-call',
       requestId: String(requestId),
@@ -53,10 +48,7 @@ async function sendIncomingCallNotification({ ownerId, requestId, vehicleId }) {
     },
     android: {
       priority: 'high',
-      notification: {
-        channelId: ANDROID_CHANNEL_ID,
-        sound: 'default',
-      },
+      ttl: 15 * 60 * 1000,
     },
   });
 
