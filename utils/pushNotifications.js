@@ -51,7 +51,7 @@ async function sendIncomingCallNotification({ ownerId, requestId, vehicleId }) {
     },
     android: {
       priority: 'high',
-      ttl: 15 * 60 * 1000,
+      ttl: 30 * 1000,
     },
   });
 
