@@ -9,6 +9,7 @@ const registerPushToken = async (req, res, next) => {
 
     await User.updateMany({ pushTokens: token }, { $pull: { pushTokens: token } });
     await User.updateOne({ _id: req.user.id }, { $addToSet: { pushTokens: token } });
+    console.info('ParkPing FCM device token registered.');
     res.sendStatus(204);
   } catch (error) {
     next(error);

@@ -37,7 +37,10 @@ function firebaseMessaging() {
 async function sendIncomingCallNotification({ ownerId, requestId, vehicleId }) {
   const owner = await User.findById(ownerId).select('+pushTokens');
   const tokens = owner?.pushTokens || [];
-  if (!tokens.length) return;
+  if (!tokens.length) {
+    console.warn('ParkPing push skipped: request owner has no registered FCM tokens.');
+    return;
+  }
 
   const result = await firebaseMessaging().sendEachForMulticast({
     tokens: tokens.slice(0, 500),
@@ -65,6 +68,9 @@ async function sendIncomingCallNotification({ ownerId, requestId, vehicleId }) {
     );
   }
 
+  if (result.successCount) {
+    console.info(`ParkPing push accepted by FCM for ${result.successCount} device(s).`);
+  }
   if (result.failureCount) {
     const errorCodes = result.responses
       .filter((response) => !response.success)
